@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>みきちおみくじ</title>
+<meta name="claude:search" content="「み」と読む漢字と「吉」を組み合わせた運勢を引けるおみくじ。ボタンを押すと筒が揺れ、縦書きのおみくじ札に運勢と内容が出る。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#e9eef0;--ink:#1f2a30;--paper:#fffdf8;--red:#b5261e;--wood:#c99a5b;--line:#b5261e55;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141c24;--ink:#eef0ea;--paper:#202b35;--red:#f0685c;--wood:#a87b45;--line:#f0685c66}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141c24;--ink:#eef0ea;--paper:#202b35;--red:#f0685c;--wood:#a87b45;--line:#f0685c66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;text-align:center;background-image:radial-gradient(#ff8fb133 7px,transparent 8px);background-size:48px 48px}
+main{max-width:420px;margin:auto;padding:28px 20px 40px}
+h1{margin:0 0 20px;font-size:2rem;font-weight:800;letter-spacing:.12em}
+#tube{width:96px;height:170px;margin:30px auto;background:var(--wood);border-radius:14px;border:4px solid #0003;display:grid;place-items:center;writing-mode:vertical-rl;font-size:1.3rem;font-weight:800;color:#2a1a08;letter-spacing:.2em}
+.shake{animation:s .25s linear infinite}
+@keyframes s{25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+#slip{display:none;background:var(--paper);border:2px solid var(--red);outline:1px solid var(--line);outline-offset:-8px;padding:28px 22px;margin:0 0 24px}
+#name{writing-mode:vertical-rl;margin:0 auto;font-size:4.2rem;font-weight:800;color:var(--red);line-height:1.2}
+#msg{line-height:1.9;margin:18px 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;text-align:left;border-top:1px solid var(--line);padding-top:16px;margin:0}
+dt{color:var(--red);font-weight:800}dd{margin:0}
+button{font:inherit;font-weight:800;font-size:1.15rem;padding:14px 38px;border:0;border-radius:40px;background:#b5261e;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.5}
+:root{--bg:#ffeef4;--ink:#5a3a48;--paper:#fff;--red:#d63f72;--wood:#ffb3c9;--line:#d63f7255}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2b1d27;--ink:#ffeaf1;--paper:#3b2935;--red:#ff94b8;--wood:#f29ab8;--line:#ff94b866}}
+:root[data-theme=dark]{--bg:#2b1d27;--ink:#ffeaf1;--paper:#3b2935;--red:#ff94b8;--wood:#f29ab8;--line:#ff94b866}
+h1::before,h1::after{content:"✿";color:var(--red);font-size:1.3rem;margin:0 6px;vertical-align:middle}
+#tube{position:relative;width:140px;height:170px;border-radius:60px 60px 40px 40px;border:5px solid #fff;box-shadow:0 8px 0 var(--line);writing-mode:horizontal-tb;align-content:end;padding-bottom:22px;color:#5a2238;letter-spacing:.1em}
+#tube::before{content:"• ᴗ •";position:absolute;top:48px;left:0;right:0;font-size:2rem;letter-spacing:0;white-space:nowrap}
+#tube::after{content:"";position:absolute;top:82px;left:18px;right:18px;height:14px;background:radial-gradient(circle 9px at 9px 7px,#ff6f9c99 90%,transparent),radial-gradient(circle 9px at calc(100% - 9px) 7px,#ff6f9c99 90%,transparent)}
+#slip{border:4px dashed var(--wood);outline:0;border-radius:32px;box-shadow:0 8px 0 var(--line)}
+#slip::before,#slip::after{content:"♡ ✿ ♡";display:block;color:var(--red)}
+button{background:#d63f72;box-shadow:0 6px 0 #9c2450}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #9c2450}
+#bookBtn{margin-top:18px;background:#8b6bb1;box-shadow:0 6px 0 #60447f;font-size:1rem;padding:11px 26px}
+#book{display:none;margin:24px 0 0;padding:18px;background:var(--paper);border:3px dashed var(--wood);border-radius:24px;text-align:left}
+#book h2{text-align:center;margin:0 0 8px;color:var(--red)}
+#bookCount{text-align:center;margin:0 0 16px;font-weight:800}
+#bookGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bookItem{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;min-width:0}
+.bookItem .bookName{font-size:1.35rem;font-weight:900;color:var(--red)}
+.bookItem.locked .bookName{color:var(--ink);opacity:.35}
+.bookItem p{font-size:.8rem;line-height:1.5;margin:5px 0 0}
+#bookClose{display:block;margin:16px auto 0;background:#8b6bb1;box-shadow:0 5px 0 #60447f;font-size:.95rem;padding:10px 25px}
+rt{font-size:1rem;font-weight:500}
+#slip.god{border:5px solid #e8b400;background:linear-gradient(160deg,var(--paper) 40%,#ffd70055);animation:pop .6s,glow 1.2s ease-in-out infinite alternate}
+#slip.god #name{color:#b8860b;text-shadow:0 0 14px #ffd700}
+#rays{position:fixed;inset:-50%;pointer-events:none;background:repeating-conic-gradient(#ffd70040 0 8deg,transparent 8deg 20deg);animation:spin 12s linear infinite;display:none}
+.bit{position:fixed;top:-40px;pointer-events:none;z-index:5;color:#e8b400;animation:fall linear forwards}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg)}70%{transform:scale(1.08)}}
+@keyframes glow{from{box-shadow:0 0 10px #ffd700}to{box-shadow:0 0 45px #ffd700}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){#slip.god,#rays{animation:none}.bit{display:none}}
+</style>
+</head>
+<body>
+<div id="rays"></div>
+<main style="position:relative">
+<h1>みきちいおみくじ</h1>
+<div id="tube" role="img" aria-label="にっこり顔のおみくじ筒">みきちい</div>
+<div id="slip" aria-live="polite">
+<h2 id="name"></h2>
+<p id="msg"></p>
+<dl><dt>願い事</dt><dd id="a"></dd><dt>恋愛</dt><dd id="b"></dd><dt>仕事</dt><dd id="c"></dd><dt>ラッキー</dt><dd id="d"></dd></dl>
+</div>
+<button id="btn">おみくじを引く</button>
+<button id="bookBtn" type="button">♡ おみくじ図鑑 ♡</button>
+<section id="book" aria-label="おみくじ図鑑">
+  <h2>♡ みきちい図鑑 ♡</h2>
+  <p id="bookCount">発見 0 / 14 種類</p>
+  <div id="bookGrid"></div>
+  <button id="bookClose" type="button">とじる</button>
+</section>
+</main>
+<script>
+const L=[
+["美吉","きらきらを見つけると、しあわせもついてくるよ♡","整えてから願うと叶う","身だしなみが鍵","丁寧な仕上げが評価される","花"],
+["三吉","いいことが、いち、に、さん！って来ちゃうかも♪","三度目で叶う","三回目の誘いに吉","三つに分けると進む","三角おにぎり"],
+["身吉","ぐっすり寝て、もぐもぐ食べてね。元気がいちばんだよ！","体調を整えれば叶う","一緒に歩くと深まる","休むことも仕事","散歩"],
+["実吉","こつこつ育てた芽が、ぷっくり実るころだよ🍒","実る時が近い","育ててきた縁が形に","成果が出る","果物"],
+["未吉","いまはまだ、つぼみさん。これからふわっと咲くよ🌷","焦らず待てば叶う","出会いはこの先","種まきの時期","ひつじ"],
+["見吉","きょろきょろしてみて。しあわせ、すぐそこに隠れてるよ👀","見方を変えると叶う","いつもの人を見直して","確認でミスを防げる","めがね"],
+["巳吉","にょろっと脱皮して、新しいわたしにこんにちは🐍","生まれ変わる覚悟で叶う","新しい一面が好印象","やり方の刷新が当たる","白いもの"],
+["味吉","ほっぺが落ちちゃう、おいしいことが待ってるよ🍰","ゆっくり味わえば叶う","食事の誘いが吉","経験が持ち味になる","だし巻き卵"],
+["深吉","もぐもぐ掘っていくと、宝物がぴょこんと出てくるよ💎","根気よく掘り下げて","本音の会話で深まる","一つを極めると吉","深緑"],
+["海吉","ぷかぷか波に乗って、すいすい進めちゃう日だよ🐚","広い心で願えば叶う","遠出に縁あり","新しい挑戦に追い風","貝殻"],
+["御吉","神さまがにこにこ見守ってくれてるよ🎀","感謝を忘れねば叶う","礼儀が好感を呼ぶ","目上の人が味方に","お守り"],
+["魅吉","今日のあなた、とびきりきゅるんと輝いてる✨","人の力を借りて叶う","注目が集まる","発表や提案が吉","鏡"],
+["小吉","わ、わぁ！ちいさいけど、いいことあるって！わぁわぁ！","ちょ、ちょっとずつ叶うかも！","も、もじもじ、えへへ！","が、がんばる！わァ…！","ちいさいおかし！"],
+["神吉","ぱんぱかぱーん！大当たり〜！神さまもいっしょに大はしゃぎだよ🎉","迷わず願えば叶う","運命のご縁あり","大きな成功のチャンス","金色のもの"]];
+function celebrate(){for(let i=0;i<70;i++){const s=document.createElement("span");s.className="bit";s.textContent=["★","✿","♡","✦"][i%4];s.style.left=Math.random()*100+"vw";s.style.fontSize=14+Math.random()*22+"px";s.style.animationDuration=2+Math.random()*2+"s";s.style.animationDelay=Math.random()+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),5200)}}
+const $=i=>document.getElementById(i);
+let last=-1;
+
+// 発見したおみくじをブラウザに保存する
+const BOOK_KEY="mikichii_omikuji_book_v1";
+let discovered=[];
+try{
+  const saved=JSON.parse(localStorage.getItem(BOOK_KEY)||"[]");
+  if(Array.isArray(saved)) discovered=saved.filter(n=>Number.isInteger(n)&&n>=0&&n<L.length);
+}catch(e){discovered=[];}
+
+function saveDiscovery(n){
+  if(!discovered.includes(n)){
+    discovered.push(n);
+    try{localStorage.setItem(BOOK_KEY,JSON.stringify(discovered));}catch(e){}
+  }
+  renderBook();
+}
+function renderBook(){
+  $("bookCount").textContent=`発見 ${discovered.length} / ${L.length} 種類`;
+  $("bookGrid").innerHTML="";
+  L.forEach((item,index)=>{
+    const found=discovered.includes(index);
+    const card=document.createElement("article");
+    card.className="bookItem"+(found?"":" locked");
+    const name=document.createElement("div");
+    name.className="bookName";
+    name.textContent=found?item[0]:"？？？";
+    const status=document.createElement("p");
+    status.textContent=found?"発見済み":"まだ出会っていないよ";
+    card.append(name,status);
+    if(found){
+      const detail=document.createElement("p");
+      detail.textContent=item[1];
+      card.append(detail);
+    }
+    $("bookGrid").append(card);
+  });
+}
+$("bookBtn").onclick=()=>{
+  renderBook();
+  $("book").style.display=$("book").style.display==="block"?"none":"block";
+  if($("book").style.display==="block") $("book").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+$("bookClose").onclick=()=>$("book").style.display="none";
+renderBook();
+
+$("btn").onclick=()=>{
+  $("btn").disabled=true;$("rays").style.display="none";$("slip").style.display="none";
+  $("tube").style.display="grid";$("tube").classList.add("shake");
+  setTimeout(()=>{
+    const god=L.length-1;let n;do{n=Math.random()<0.01?god:Math.floor(Math.random()*god)}while(n===last&&n!==god);last=n;
+    saveDiscovery(n);
+    const isGod=n===god;$("slip").classList.toggle("god",isGod);$("rays").style.display=isGod?"block":"none";if(isGod)celebrate();
+    ["name","msg","a","b","c","d"].forEach((k,i)=>$(k).textContent=L[n][i]);
+    $("name").innerHTML="<ruby>"+L[n][0]+"<rt>"+(L[n][0]==="小吉"?"ちいきち":"みきち")+"</rt></ruby>";
+    $("tube").classList.remove("shake");$("tube").style.display="none";
+    $("slip").style.display="block";
+    $("btn").disabled=false;$("btn").textContent="もう一度引く";
+  },1100);
+};
+</script>
+</body>
+</html>
