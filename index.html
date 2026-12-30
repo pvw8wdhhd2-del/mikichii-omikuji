@@ -109,7 +109,7 @@ h1::before,h1::after{margin:0 3px;font-size:1em}
 </main>
 <div id="sh" role="dialog" aria-modal="true" aria-label="共有">
 <img id="shimg" alt="出たおみくじの画像">
-<button id="send">共有・保存</button><button id="shclose">とじる</button>
+<button id="send">共有・保存</button><button id="copy">リンクをコピー</button><button id="shclose">とじる</button>
 <p id="shnote">うまくいかないときは、画像を長押しして保存してね</p>
 </div>
 <div id="secret" role="dialog" aria-modal="true" aria-label="シークレット解放">
@@ -194,11 +194,16 @@ $("share").onclick=async()=>{
   $("sh").style.display="block";
 };
 $("shclose").onclick=()=>{$("sh").style.display="none"};
+const URL_="https://pvw8wdhhd2-del.github.io/mikichii-omikuji/";
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(URL_);$("shnote").textContent="リンクをコピーしたよ！"}
+  catch(e){$("shnote").textContent=URL_}
+};
 let downloads=null;
 if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>{downloads=d}).catch(()=>{});
 $("send").onclick=async()=>{
   try{
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:"みきちいおみくじで「"+result[0][0]+"」が出たよ！\n"+URL_});return}
   }catch(e){if(e.name==="AbortError")return}
   try{
     if(downloads){await downloads.save({filename:file.name,data:file});return}
